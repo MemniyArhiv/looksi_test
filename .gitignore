@@ -22,6 +22,7 @@
 .DS_Store
 *.pem
 Thumbs.db
+.idea/
 
 # debug
 npm-debug.log*
@@ -43,3 +44,5 @@ next-env.d.ts
 # local tooling
 .npm-cache/
 .tmp/
+
+.vercel

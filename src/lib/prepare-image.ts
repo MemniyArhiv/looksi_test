@@ -1,6 +1,10 @@
+import { fillStudioBackdrop } from "@/lib/studio";
+
 const MAX_ORIGINAL_BYTES = 20 * 1024 * 1024;
 const MAX_SIDE = 1600;
 const JPEG_QUALITY = 0.86;
+
+export type ImageBackdrop = "studio" | "white";
 
 const ALLOWED_TYPES = new Set([
   "image/jpeg",
@@ -44,7 +48,10 @@ function sizeOf(source: ImageBitmap | HTMLImageElement) {
   return { width: source.width, height: source.height };
 }
 
-export async function prepareImage(file: File): Promise<File> {
+export async function prepareImage(
+  file: File,
+  options: { backdrop?: ImageBackdrop } = {},
+): Promise<File> {
   if (!isAllowedFile(file)) {
     throw new Error("Нужно изображение: JPG, PNG, WEBP или HEIC.");
   }
@@ -72,8 +79,12 @@ export async function prepareImage(file: File): Promise<File> {
     throw new Error("Не удалось обработать изображение.");
   }
 
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, width, height);
+  if (options.backdrop === "studio") {
+    fillStudioBackdrop(ctx, width, height);
+  } else {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, height);
+  }
   ctx.drawImage(source, 0, 0, width, height);
 
   if ("close" in source && typeof source.close === "function") {

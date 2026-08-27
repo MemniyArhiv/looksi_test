@@ -11,6 +11,7 @@ const STATUS_MESSAGES = [
   "Готовим примерку…",
   "Модель надевает одежду…",
   "Подгоняем посадку и свет…",
+  "Собираем студийный фон…",
   "Почти готово…",
 ];
 
@@ -106,13 +107,18 @@ export function TryOnApp() {
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const [statusIndex, setStatusIndex] = useState(0);
   const submittingRef = useRef(false);
+  const personPreviewRef = useRef<string | null>(null);
+  const productPreviewRef = useRef<string | null>(null);
+
+  personPreviewRef.current = personPreview;
+  productPreviewRef.current = productPreview;
 
   useEffect(() => {
     return () => {
-      if (personPreview) URL.revokeObjectURL(personPreview);
-      if (productPreview) URL.revokeObjectURL(productPreview);
+      if (personPreviewRef.current) URL.revokeObjectURL(personPreviewRef.current);
+      if (productPreviewRef.current) URL.revokeObjectURL(productPreviewRef.current);
     };
-  }, [personPreview, productPreview]);
+  }, []);
 
   useEffect(() => {
     if (step !== "generating") return;
@@ -135,7 +141,9 @@ export function TryOnApp() {
     setGenerateError(null);
     setBusySlot(slot);
     try {
-      const prepared = await prepareImage(file);
+      const prepared = await prepareImage(file, {
+        backdrop: slot === "person" ? "studio" : "white",
+      });
       const preview = URL.createObjectURL(prepared);
       if (slot === "person") {
         setPersonPreview((prev) => {
@@ -364,7 +372,11 @@ export function TryOnApp() {
             <img
               src={resultUrl}
               alt="Результат виртуальной примерки"
-              className="max-h-[62dvh] w-full bg-sand object-contain"
+              className="max-h-[62dvh] w-full object-contain"
+              style={{
+                background:
+                  "linear-gradient(180deg, #f7f3ec 0%, #efe8de 58%, #d6cdc1 100%)",
+              }}
             />
           </div>
           <div className="mt-auto flex flex-col gap-3 pt-6">

@@ -1,5 +1,6 @@
 import { fal } from "@fal-ai/client";
 import { NextResponse } from "next/server";
+import { placeOnStudio } from "@/lib/ensure-studio-background";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -77,7 +78,8 @@ export async function POST(request: Request) {
       return errorResponse("Модель не вернула изображение. Попробуйте другие фото.", 502);
     }
 
-    return NextResponse.json({ imageUrl });
+    const studioUrl = await placeOnStudio(imageUrl);
+    return NextResponse.json({ imageUrl: studioUrl });
   } catch (error) {
     const message =
       error instanceof Error && error.message
