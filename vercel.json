@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "src/app/api/try-on/route.ts": {
+      "maxDuration": 60
+    }
+  }
+}
